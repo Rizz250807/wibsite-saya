@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem CRM Toko</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            color: #333;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 260px;
+            background-color: #1e293b;
+            color: #fff;
+            padding: 24px 16px;
+        }
+
+        .sidebar h2 {
+            font-size: 1.25rem;
+            margin-bottom: 24px;
+            padding-left: 8px;
+        }
+
+        .nav-btn {
+            width: 100%;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            background: none;
+            border: none;
+            color: #94a3b8;
+            text-align: left;
+            font-size: 0.95rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background-color: #334155;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        /* Main Content Styles */
+        .content {
+            flex: 1;
+            padding: 32px;
+            max-width: 900px;
+        }
+
+        .tab-content {
+            display: none;
+            background: #fff;
+            padding: 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        h3 {
+            margin-bottom: 20px;
+            color: #0f172a;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #2563eb;
+        }
+
+        .btn-submit {
+            background-color: #2563eb;
+            color: #fff;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .btn-submit:hover {
+            background-color: #1d4ed8;
+        }
+
+        /* Alerts & Cards */
+        .alert {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .alert-error {
+            background-color: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+
+        .alert-success {
+            background-color: #f0fdf4;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .receipt-card {
+            margin-top: 24px;
+            padding: 16px;
+            background-color: #f8fafc;
+            border: 1px dashed #94a3b8;
+            border-radius: 6px;
+        }
+
+        .total-highlight {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #16a34a;
+            margin-top: 8px;
+        }
+
+        /* Tables & Metrics */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 24px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: #475569;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .badge.regular { background: #e2e8f0; color: #475569; }
+        .badge.gold { background: #fef3c7; color: #d97706; }
+        .badge.platinum { background: #e0e7ff; color: #4338ca; }
+
+        .metric-card {
+            background-color: #f0f9ff;
+            border: 1px solid #bae6fd;
+            padding: 16px;
+            border-radius: 6px;
+            text-align: right;
+        }
+
+        .metric-card span {
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #0369a1;
+        }
+
+        .metric-card h2 {
+            color: #0284c7;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <h2>🛍️ CRM Toko</h2>
+            <nav>
+                <button class="nav-btn active" onclick="switchTab('daftar', event)">➕ Registrasi Pelanggan</button>
+                <button class="nav-btn" onclick="switchTab('transaksi', event)">💳 Input Transaksi</button>
+                <button class="nav-btn" onclick="switchTab('laporan', event)">📊 Laporan Keuangan</button>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="content">
+            <!-- Alert Message Box -->
+            <div id="alert-box" class="alert hidden"></div>
+
+            <!-- TAB 1: Registrasi Pelanggan -->
+            <section id="tab-daftar" class="tab-content active">
+                <h3>➕ Registrasi Pelanggan Baru</h3>
+                <form id="form-pelanggan" onsubmit="tambahPelanggan(event)">
+                    <div class="form-group">
+                        <label for="id-pelanggan">ID Pelanggan (ex: P01)</label>
+                        <input type="text" id="id-pelanggan" required placeholder="P01">
+                    </div>
+                    <div class="form-group">
+                        <label for="nama-pelanggan">Nama Pelanggan</label>
+                        <input type="text" id="nama-pelanggan" required placeholder="Masukkan Nama">
+                    </div>
+                    <div class="form-group">
+                        <label for="email-pelanggan">Email Pelanggan</label>
+                        <input type="email" id="email-pelanggan" required placeholder="contoh@domain.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="tipe-member">Tipe Member</label>
+                        <select id="tipe-member">
+                            <option value="REGULAR">REGULAR (Diskon 0%)</option>
+                            <option value="GOLD">GOLD (Diskon 10%)</option>
+                            <option value="PLATINUM">PLATINUM (Diskon 15%)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-submit">Simpan Pelanggan</button>
+                </form>
+            </section>
+
+            <!-- TAB 2: Input Transaksi -->
+            <section id="tab-transaksi" class="tab-content">
+                <h3>💳 Input Transaksi Baru</h3>
+                <form id="form-transaksi" onsubmit="catatTransaksi(event)">
+                    <div class="form-group">
+                        <label for="select-pelanggan">Pilih Pelanggan</label>
+                        <select id="select-pelanggan" required>
+                            <option value="">-- Pilih ID Pelanggan --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="total-harga">Total Harga Belanja (Rp)</label>
+                        <input type="number" id="total-harga" min="1" step="1000" required placeholder="100000">
+                    </div>
+                    <button type="submit" class="btn-submit">Proses Transaksi</button>
+                </form>
+
+                <!-- Receipt Output -->
+                <div id="receipt-card" class="receipt-card hidden">
+                    <h4>Struk Transaksi</h4>
+                    <p id="receipt-diskon"></p>
+                    <p id="receipt-total" class="total-highlight"></p>
+                </div>
+            </section>
+
+            <!-- TAB 3: Laporan Keuangan -->
+            <section id="tab-laporan" class="tab-content">
+                <h3>📊 Laporan Keuangan & Omset</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nama</th>
+                                <th>Tipe Member</th>
+                                <th>Jumlah Transaksi</th>
+                                <th>Total Kontribusi (Rp)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-laporan-body">
+                            <!-- Injected dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="metric-card">
+                    <span>TOTAL PENDAPATAN PERUSAHAAN</span>
+                    <h2 id="total-omset">Rp 0</h2>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Database State
+        const database = {};
+
+        // Navigation Tabs Handling
+        function switchTab(tabName, evt) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            evt.currentTarget.classList.add('active');
+            
+            if (tabName === 'transaksi') updateDropdownPelanggan();
+            if (tabName === 'laporan') renderLaporan();
+        }
+
+        // Helpers
+        function showAlert(msg, type = 'error') {
+            const box = document.getElementById('alert-box');
+            box.className = `alert alert-${type}`;
+            box.innerText = msg;
+            box.classList.remove('hidden');
+            setTimeout(() => box.classList.add('hidden'), 4000);
+        }
+
+        function validasiEmail(email) {
+            return email.includes('@') && email.endsWith('.com');
+        }
+
+        function hitungDiskon(tipe, total) {
+            if (tipe === 'GOLD') return total * 0.10;
+            if (tipe === 'PLATINUM') return total * 0.15;
+            return 0.0;
+        }
+
+        function formatRupiah(num) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(num);
+        }
+
+        // Logic 1: Tambah Pelanggan
+        function tambahPelanggan(e) {
+            e.preventDefault();
+            const id = document.getElementById('id-pelanggan').value.toUpperCase().trim();
+            const nama = document.getElementById('nama-pelanggan').value.trim();
+            const email = document.getElementById('email-pelanggan').value.trim();
+            const tipe = document.getElementById('tipe-member').value;
+
+            if (database[id]) {
+                showAlert('❌ ID Pelanggan sudah terdaftar!');
+                return;
+            }
+
+            if (!validasiEmail(email)) {
+                showAlert("❌ Format email salah (harus ada '@' dan diakhiri '.com').");
+                return;
+            }
+
+            database[id] = {
+                id: id,
+                nama: nama,
+                email: email,
+                tipe_member: tipe,
+                riwayat_transaksi: []
+            };
+
+            showAlert(`✅ Pelanggan ${nama} (${tipe}) berhasil disimpan!`, 'success');
+            document.getElementById('form-pelanggan').reset();
+        }
+
+        // Logic 2: Catat Transaksi
+        function updateDropdownPelanggan() {
+            const select = document.getElementById('select-pelanggan');
+            select.innerHTML = '<option value="">-- Pilih ID Pelanggan --</option>';
+            Object.keys(database).forEach(id => {
+                const p = database[id];
+                select.innerHTML += `<option value="${id}">${id} - ${p.nama} (${p.tipe_member})</option>`;
+            });
+        }
+
+        function catatTransaksi(e) {
+            e.preventDefault();
+            const id = document.getElementById('select-pelanggan').value;
+            const hargaKotor = parseFloat(document.getElementById('total-harga').value);
+
+            if (!id || !database[id]) {
+                showAlert('❌ Pilih ID Pelanggan!');
+                return;
+            }
+
+            const p = database[id];
+            const potongan = hitungDiskon(p.tipe_member, hargaKotor);
+            const hargaBersih = hargaKotor - potongan;
+
+            p.riwayat_transaksi.push(hargaBersih);
+
+            document.getElementById('receipt-diskon').innerText = `🎉 Member ${p.tipe_member} mendapat diskon: ${formatRupiah(potongan)}`;
+            document.getElementById('receipt-total').innerText = `Total Dibayar: ${formatRupiah(hargaBersih)}`;
+            document.getElementById('receipt-card').classList.remove('hidden');
+
+            showAlert(`✅ Transaksi berhasil dicatat untuk ${p.nama}!`, 'success');
+            document.getElementById('form-transaksi').reset();
+        }
+
+        // Logic 3: Laporan
+        function renderLaporan() {
+            const tbody = document.getElementById('tabel-laporan-body');
+            tbody.innerHTML = '';
+            let totalOmset = 0;
+
+            const keys = Object.keys(database);
+            if (keys.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Belum ada data pelanggan.</td></tr>';
+                document.getElementById('total-omset').innerText = formatRupiah(0);
+                return;
+            }
+
+            keys.forEach(id => {
+                const p = database[id];
+                const totalUser = p.riwayat_transaksi.reduce((a, b) => a + b, 0);
+                totalOmset += totalUser;
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${p.id}</b></td>
+                        <td>${p.nama}</td>
+                        <td><span class="badge ${p.tipe_member.toLowerCase()}">${p.tipe_member}</span></td>
+                        <td>${p.riwayat_transaksi.length}</td>
+                        <td>${formatRupiah(totalUser)}</td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('total-omset').innerText = formatRupiah(totalOmset);
+        }
+    </script>
+</body>
+</html>
